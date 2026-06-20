@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Termin auswählen</title>
+
+<style>
+body{
+    font-family:Arial;
+    max-width:800px;
+    margin:auto;
+    padding:20px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+}
+
+.slot{
+    border:1px solid #ccc;
+    padding:20px;
+    text-align:center;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+.slot:hover{
+    background:#f0f0f0;
+}
+</style>
+</head>
+<body>
+
+<h1>Termin auswählen</h1>
+
+<div class="grid" id="slots"></div>
+
+<script>
+
+const API = "https://script.google.com/macros/s/AKfycbwjIGapJstUg6NGhllB6NXXCSD9f1hOsswtYKwxiGeFLe1qEXJmKIBtiwil0C6Kg5HN/exec";
+
+const termine = [
+"01.07.2026 10:00",
+"01.07.2026 11:00",
+"01.07.2026 14:00",
+"02.07.2026 10:00",
+"02.07.2026 14:00"
+];
+
+async function laden(){
+
+    const reserviert = await fetch(API)
+      .then(r=>r.json());
+
+    const frei = termine.filter(
+      t => !reserviert.includes(t)
+    );
+
+    const box = document.getElementById("slots");
+    box.innerHTML="";
+
+    frei.forEach(t=>{
+
+        const div=document.createElement("div");
+
+        div.className="slot";
+        div.innerText=t;
+
+        div.onclick=async ()=>{
+
+            await fetch(API,{
+                method:"POST",
+                headers:{
+                    "Content-Type":
+                    "application/x-www-form-urlencoded"
+                },
+                body:"termin="+encodeURIComponent(t)
+            });
+
+            alert("Termin reserviert");
+
+            laden();
+        };
+
+        box.appendChild(div);
+    });
+}
+
+laden();
+
+</script>
+
+</body>
+</html>
